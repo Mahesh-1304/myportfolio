@@ -10,6 +10,7 @@ import {
   Smile,
   TrendingUp,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import type { ComponentType, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
