@@ -1,1 +1,88 @@
-"use client"; import Image from "next/image"; import { motion } from "motion/react"; const projects = [ { title: "DocMind — RAG Document Chatbot", description: "Production-ready Retrieval-Augmented Generation system that allows users to upload PDF and DOCX documents, generate embeddings with FAISS, and chat with their files using Groq-powered AI responses.", image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?q=80&w=1200&auto=format&fit=crop", tech: [ "FastAPI", "Python", "FAISS", "Sentence Transformers", "Groq", "Render", ], live: "https://docmind-bitu.onrender.com", github: "https://github.com/Mahesh-1304/rag-chatbot-deploy", }, { title: "Deepfake Detection System", description: "Deep learning system trained to classify AI-generated and authentic media using CNN-based feature extraction and OpenCV preprocessing.", image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200&auto=format&fit=crop", tech: ["Python", "TensorFlow", "CNN", "OpenCV"], live: "#", github: "https://github.com/Mahesh-1304/deepfake-detection", }, { title: "Facial Emotion Recognition", description: "Real-time facial emotion detection system using TensorFlow and OpenCV with support for multiple emotional states.", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1200&auto=format&fit=crop", tech: ["Python", "TensorFlow", "OpenCV", "CNN"], live: "#", github: "https://github.com/Mahesh-1304/facial-expression-detection", }, { title: "Supply Chain Analytics", description: "Exploratory data analysis project uncovering logistics bottlenecks, supplier performance trends, and inventory optimization opportunities.", image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1200&auto=format&fit=crop", tech: ["Python", "Pandas", "EDA", "Matplotlib"], live: "#", github: "https://github.com/Mahesh-1304/supply-chain-analysis", }, { title: "Trader Sentiment Analysis", description: "NLP-powered sentiment engine analyzing trader discussions and financial text to identify bullish and bearish market sentiment.", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=1200&auto=format&fit=crop", tech: [ "Python", "NLP", "Machine Learning", "Sentiment Analysis", ], live: "#", github: "https://github.com/Mahesh-1304/trader-sentiment-analysis", }, { title: "Power BI Job Market Dashboard", description: "Interactive Power BI dashboard visualizing salary trends, skill demand, and data job market insights using DAX-driven analytics.", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop", tech: [ "Power BI", "DAX", "Data Visualization", "Analytics", ], live: "#", github: "https://github.com/Mahesh-1304/powerbi-data-jobs-dashboard", }, ]; export default function Projects() { return ( <section className="relative px-6 py-32"> <div className="mx-auto max-w-7xl"> {/* SECTION HEADER */} <div className="mb-16"> <p className="mb-4 text-sm uppercase tracking-[0.2em] text-neutral-500"> Selected Work </p> <h2 className="max-w-3xl text-4xl font-bold tracking-tight md:text-6xl"> Projects focused on engineering, interaction, and data. </h2> </div> {/* PROJECT GRID */} <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3"> {projects.map((project) => ( <motion.div key={project.title} whileHover={{ y: -8 }} transition={{ type: "spring", stiffness: 120, damping: 18, }} className=" group overflow-hidden rounded-[2rem] border border-white/10 bg-neutral-950 " > {/* IMAGE */} <div className="relative h-[280px] overflow-hidden"> <Image src={project.image} alt={project.title} fill className=" object-cover transition-transform duration-700 ease-out group-hover:scale-105 " /> <div className=" absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent " /> </div> {/* CONTENT */} <div className="p-8"> <h3 className="text-2xl font-semibold tracking-tight"> {project.title} </h3> <p className="mt-4 text-sm leading-relaxed text-neutral-400"> {project.description} </p> {/* TECH STACK */} <div className="mt-6 flex flex-wrap gap-2"> {project.tech.map((tech) => ( <span key={tech} className=" rounded-full border border-white/10 px-3 py-1 text-xs text-neutral-300 " > {tech} </span> ))} </div> {/* LINKS */} <div className="mt-8 flex items-center gap-6 text-sm"> {project.live !== "#" && ( <a href={project.live} target="_blank" rel="noopener noreferrer" className="text-white transition hover:text-neutral-400" > Live Site </a> )} <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-neutral-500 transition hover:text-white" > GitHub </a> </div> </div> </motion.div> ))} </div> </div> </section> ); }
+"use client";
+
+import Image from "next/image";
+import { motion } from "framer-motion";
+
+const projects = [
+  {
+    title: "DocMind — RAG Document Chatbot",
+    description:
+      "Production-ready Retrieval-Augmented Generation system that allows users to upload PDF and DOCX documents, generate embeddings with FAISS, and chat with their files using Groq-powered AI responses.",
+    image:
+      "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?q=80&w=1200&auto=format&fit=crop",
+    tech: [
+      "FastAPI",
+      "Python",
+      "FAISS",
+      "Sentence Transformers",
+      "Groq",
+      "Render",
+    ],
+    live: "https://docmind-bitu.onrender.com",
+    github: "https://github.com/Mahesh-1304/rag-chatbot-deploy",
+  },
+  {
+    title: "Deepfake Detection System",
+    description:
+      "Deep learning system trained to classify AI-generated and authentic media using CNN-based feature extraction and OpenCV preprocessing.",
+    image:
+      "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1200&auto=format&fit=crop",
+    tech: ["Python", "TensorFlow", "CNN", "OpenCV"],
+    live: "#",
+    github: "https://github.com/Mahesh-1304/deepfake-detection",
+  },
+  {
+    title: "Facial Emotion Recognition",
+    description:
+      "Real-time facial emotion detection system using TensorFlow and OpenCV with support for multiple emotional states.",
+    image:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1200&auto=format&fit=crop",
+    tech: ["Python", "TensorFlow", "OpenCV", "CNN"],
+    live: "#",
+    github:
+      "https://github.com/Mahesh-1304/facial-expression-detection",
+  },
+  {
+    title: "Supply Chain Analytics",
+    description:
+      "Exploratory data analysis project uncovering logistics bottlenecks, supplier performance trends, and inventory optimization opportunities.",
+    image:
+      "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1200&auto=format&fit=crop",
+    tech: ["Python", "Pandas", "EDA", "Matplotlib"],
+    live: "#",
+    github:
+      "https://github.com/Mahesh-1304/supply-chain-analysis",
+  },
+  {
+    title: "Trader Sentiment Analysis",
+    description:
+      "NLP-powered sentiment engine analyzing trader discussions and financial text to identify bullish and bearish market sentiment.",
+    image:
+      "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=1200&auto=format&fit=crop",
+    tech: [
+      "Python",
+      "NLP",
+      "Machine Learning",
+      "Sentiment Analysis",
+    ],
+    live: "#",
+    github:
+      "https://github.com/Mahesh-1304/trader-sentiment-analysis",
+  },
+  {
+    title: "Power BI Job Market Dashboard",
+    description:
+      "Interactive Power BI dashboard visualizing salary trends, skill demand, and data job market insights using DAX-driven analytics.",
+    image:
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop",
+    tech: [
+      "Power BI",
+      "DAX",
+      "Data Visualization",
+      "Analytics",
+    ],
+    live: "#",
+    github:
+      "https://github.com/Mahesh-1304/powerbi-data-jobs-dashboard",
+  },
+];
