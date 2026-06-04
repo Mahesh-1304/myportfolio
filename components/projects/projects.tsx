@@ -26,25 +26,27 @@ type Project = {
   imageRatio: number;
   image: string;
   imageAlt: string;
-  href?: string;
+  github?: string;
+  demo?: string;
 };
 
 const PROJECTS: Project[] = [
   {
-    id: "rag-chatbot",
-    icon: Bot,
-    iconLabel: "RAG Chatbot",
-    title:
-      "A document-based AI assistant that retrieves context from uploaded files before generating responses.",
-    description:
-      "Built a Retrieval-Augmented Generation pipeline using embeddings, chunking, and FAISS vector search — focused on reducing hallucinations and improving grounded answers.",
-    meta: "Python · LangChain · FAISS · In Development",
-    imageRatio: 1024 / 768,
-    image:
-      "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1024&q=80",
-    imageAlt: "RAG AI chatbot interface",
-    href: "https://github.com/Mahesh-1304/rag-based-chat-bot.git"
-  },
+  id: "docmind",
+  icon: Bot,
+  iconLabel: "DocMind AI",
+  title:
+    "Production-ready RAG chatbot that lets users upload documents and chat with them using AI-powered retrieval.",
+  description:
+    "Built a complete Retrieval-Augmented Generation pipeline using FastAPI, FAISS vector search, Sentence Transformers, and Groq LLMs. Supports PDF/DOCX uploads, semantic search, document chunking, embeddings, and grounded AI responses with source attribution.",
+  meta: "Python · FastAPI · FAISS · Groq · Render · Live",
+  imageRatio: 1024 / 768,
+  image:
+    "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1024&q=80",
+  imageAlt: "DocMind RAG AI chatbot",
+  github: "https://github.com/Mahesh-1304/rag-chatbot-deploy",
+  demo: "https://docmind-bitu.onrender.com",
+},
   {
     id: "deepfake-detection",
     icon: Shield,
@@ -60,20 +62,21 @@ const PROJECTS: Project[] = [
     imageAlt: "Deepfake detection neural network",
   },
   {
-    id: "facial-emotion",
-    icon: Smile,
-    iconLabel: "Emotion Recognition",
-    title:
-      "Real-time facial emotion detection capable of identifying multiple emotional states from live webcam input.",
-    description:
-      "Trained a CNN on the FER dataset with OpenCV face detection and TensorFlow inference — supporting live prediction across seven emotion classes.",
-    meta: "Python · TensorFlow · OpenCV · Completed",
-    imageRatio: 1024 / 768,
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1024&q=80",
-    imageAlt: "Facial emotion recognition system",
-    href: "https://github.com/Mahesh-1304/facial-expression-detection",
-  },
+  id: "facial-emotion",
+  icon: Smile,
+  iconLabel: "Emotion Recognition",
+  title:
+    "Real-time facial emotion detection capable of identifying multiple emotional states.",
+  description:
+    "CNN-based FER model integrated with OpenCV face detection for real-time emotion prediction.",
+  meta: "Python · TensorFlow · OpenCV",
+  imageRatio: 1024 / 768,
+  image:
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1024&q=80",
+  imageAlt: "Facial emotion recognition system",
+  github:
+    "https://github.com/Mahesh-1304/facial-expression-detection",
+},
   {
     id: "supply-chain",
     icon: Package,
@@ -87,7 +90,7 @@ const PROJECTS: Project[] = [
     image:
       "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1024&q=80",
     imageAlt: "Supply chain analytics dashboard",
-    href: "https://github.com/Mahesh-1304/supply-chain-analysis",
+    github: "https://github.com/Mahesh-1304/supply-chain-analysis",
   },
   {
     id: "trader-sentiment",
@@ -102,7 +105,7 @@ const PROJECTS: Project[] = [
     image:
       "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1024&q=80",
     imageAlt: "Stock market sentiment analysis",
-    href: "https://github.com/Mahesh-1304/trader-sentiment-analysis",
+    github: "https://github.com/Mahesh-1304/trader-sentiment-analysis",
   },
   {
     id: "sales-analysis",
@@ -117,7 +120,7 @@ const PROJECTS: Project[] = [
     image:
       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1024&q=80",
     imageAlt: "Sales analytics dashboard",
-    href: "https://github.com/Mahesh-1304/SalesAnalysisProject",
+    github: "https://github.com/Mahesh-1304/SalesAnalysisProject",
   },
   {
     id: "customer-shopping",
@@ -132,7 +135,7 @@ const PROJECTS: Project[] = [
     image:
       "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1024&q=80",
     imageAlt: "Customer shopping behavior analytics",
-    href: "https://github.com/Mahesh-1304/CustomerShoppingBehaviorAnalytics",
+    github: "https://github.com/Mahesh-1304/CustomerShoppingBehaviorAnalytics",
   },
   {
     id: "powerbi-dashboard",
@@ -147,7 +150,7 @@ const PROJECTS: Project[] = [
     image:
       "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1024&q=80",
     imageAlt: "Power BI data jobs dashboard",
-    href: "https://github.com/Mahesh-1304/powerbi-data-jobs-dashboard",
+    github: "https://github.com/Mahesh-1304/powerbi-data-jobs-dashboard",
   },
   {
     id: "sql-project",
@@ -162,7 +165,7 @@ const PROJECTS: Project[] = [
     image:
       "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=1024&q=80",
     imageAlt: "SQL database analytics",
-    href: "https://github.com/Mahesh-1304/int_sql_project",
+    github: "https://github.com/Mahesh-1304/int_sql_project",
   },
 ];
 
@@ -243,9 +246,9 @@ function ProjectCard({
             {project.iconLabel}
           </span>
 
-          {project.href ? (
+          {project.github ? (
             <Link
-              href={project.href}
+              href={project.github}
               target="_blank"
               rel="noopener noreferrer"
               className="ml-auto inline-flex items-center gap-1 text-[12px] tracking-tight text-foreground/40 transition-colors hover:text-foreground/70"
@@ -255,6 +258,17 @@ function ProjectCard({
             </Link>
           ) : null}
         </header>
+        {project.demo ? (
+  <Link
+    href={project.demo}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="ml-auto inline-flex items-center gap-1 text-[12px] tracking-tight text-foreground/40 transition-colors hover:text-foreground/70"
+  >
+    Live Demo
+    <ArrowRight className="h-3 w-3 rotate-[-45deg]" />
+  </Link>
+) : null}
 
         <div
           className="project-card__image ring-foreground/5 relative w-full overflow-hidden rounded-2xl bg-foreground/5 ring-1"
