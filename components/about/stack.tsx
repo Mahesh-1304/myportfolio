@@ -1,153 +1,195 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { BarChart3, LayoutGrid, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-type Chip = {
+type OrbTool = {
   label: string;
- slug: string;
+  fullName: string;
+  role: string;
+  slug?: string;
+  customIcon?: "powerbi" | "tableau";
+  radius: number;
   bg: string;
   fg: string;
-  iconUrl?: string;
 };
 
-const CHIPS: Chip[] = [
+const ORB_TOOLS: OrbTool[] = [
   {
     label: "Python",
+    fullName: "Python",
+    role: "Core AI, ML & data pipelines",
     slug: "python",
+    radius: 48,
     bg: "#3776AB",
     fg: "#ffffff",
   },
-
-  {
-    label: "SQL",
-    slug: "postgresql",
-    bg: "#336791",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "Power BI",
-    slug: "powerbi",
-    bg: "#F2C811",
-    fg: "#111111",
-  },
-
   {
     label: "Next.js",
+    fullName: "Next.js",
+    role: "App Router & full-stack React",
     slug: "nextdotjs",
-    bg: "#111111",
+    radius: 46,
+    bg: "#141517",
     fg: "#ffffff",
   },
-
-  {
-    label: "React",
-    slug: "react",
-    bg: "#149ECA",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "TypeScript",
-    slug: "typescript",
-    bg: "#3178C6",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "Tailwind CSS",
-    slug: "tailwindcss",
-    bg: "#06B6D4",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "Pandas",
-    slug: "pandas",
-    bg: "#150458",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "NumPy",
-    slug: "numpy",
-    bg: "#013243",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "Scikit-learn",
-    slug: "scikitlearn",
-    bg: "#F7931E",
-    fg: "#ffffff",
-  },
-
-  {
-    label: "OpenCV",
-    slug: "opencv",
-    bg: "#5C3EE8",
-    fg: "#ffffff",
-  },
-
   {
     label: "TensorFlow",
+    fullName: "TensorFlow",
+    role: "CNN & computer vision models",
     slug: "tensorflow",
+    radius: 48,
     bg: "#FF6F00",
     fg: "#ffffff",
   },
-
+  {
+    label: "Power BI",
+    fullName: "Power BI",
+    role: "DAX modeling & executive BI",
+    customIcon: "powerbi",
+    radius: 45,
+    bg: "#F2C811",
+    fg: "#141517",
+  },
+  {
+    label: "React",
+    fullName: "React",
+    role: "Interactive component architecture",
+    slug: "react",
+    radius: 44,
+    bg: "#149ECA",
+    fg: "#ffffff",
+  },
+  {
+    label: "TypeScript",
+    fullName: "TypeScript",
+    role: "Type-safe frontend & API logic",
+    slug: "typescript",
+    radius: 46,
+    bg: "#3178C6",
+    fg: "#ffffff",
+  },
+  {
+    label: "SQL",
+    fullName: "PostgreSQL / SQL",
+    role: "Relational queries & cohort modeling",
+    slug: "postgresql",
+    radius: 42,
+    bg: "#336791",
+    fg: "#ffffff",
+  },
+  {
+    label: "Pandas",
+    fullName: "Pandas",
+    role: "Dataframes & exploratory analysis",
+    slug: "pandas",
+    radius: 43,
+    bg: "#150458",
+    fg: "#ffffff",
+  },
   {
     label: "LangChain",
+    fullName: "LangChain",
+    role: "RAG orchestration & LLM chains",
     slug: "langchain",
+    radius: 45,
     bg: "#1C3C3C",
     fg: "#ffffff",
   },
-
   {
-    label: "GitHub",
-    slug: "github",
-    bg: "#181717",
+    label: "OpenCV",
+    fullName: "OpenCV",
+    role: "Real-time frame & face detection",
+    slug: "opencv",
+    radius: 42,
+    bg: "#5C3EE8",
     fg: "#ffffff",
   },
-
+  {
+    label: "Tailwind",
+    fullName: "Tailwind CSS",
+    role: "Utility design systems & layout",
+    slug: "tailwindcss",
+    radius: 43,
+    bg: "#06B6D4",
+    fg: "#ffffff",
+  },
+  {
+    label: "Scikit",
+    fullName: "Scikit-learn",
+    role: "Classical ML & sentiment engines",
+    slug: "scikitlearn",
+    radius: 42,
+    bg: "#F7931E",
+    fg: "#ffffff",
+  },
+  {
+    label: "NumPy",
+    fullName: "NumPy",
+    role: "Vectorized numerical computing",
+    slug: "numpy",
+    radius: 40,
+    bg: "#013243",
+    fg: "#ffffff",
+  },
   {
     label: "Tableau",
-    slug: "tableau",
+    fullName: "Tableau",
+    role: "Visual analytics & storytelling",
+    customIcon: "tableau",
+    radius: 41,
     bg: "#E97627",
+    fg: "#ffffff",
+  },
+  {
+    label: "GitHub",
+    fullName: "GitHub",
+    role: "Version control & open-source repos",
+    slug: "github",
+    radius: 40,
+    bg: "#181717",
     fg: "#ffffff",
   },
 ];
 
-const CHIP_RADIUS = 18;
-const ICON_RADIUS = 12;
-const WALL_PAD = 16;
+const WALL_PAD = 12;
 
-type ChipState = {
-  chip: Chip;
-  body: any;
-  width: number;
-  height: number;
+type OrbState = {
+  tool: OrbTool;
+  body: import("matter-js").Body;
 };
 
 export function Stack(): ReactNode {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const measureRef = useRef<HTMLDivElement | null>(null);
-  const chipRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const orbRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const bodiesRef = useRef<OrbState[]>([]);
+  const matterModuleRef = useRef<typeof import("matter-js") | null>(null);
+
   const [resetKey, setResetKey] = useState(0);
+  const [zeroGravity, setZeroGravity] = useState(false);
+  const [activeOrb, setActiveOrb] = useState<OrbTool | null>(null);
+  const zeroGravityRef = useRef(false);
+
+  useEffect(() => {
+    zeroGravityRef.current = zeroGravity;
+  }, [zeroGravity]);
 
   useEffect(() => {
     const container = containerRef.current;
-    const measure = measureRef.current;
+    if (!container) return;
 
-    if (!container || !measure) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     let cancelled = false;
     let cleanup: (() => void) | undefined;
 
     void (async () => {
       const Matter = await import("matter-js");
-
       if (cancelled) return;
+
+      matterModuleRef.current = Matter;
 
       const {
         Engine,
@@ -158,41 +200,32 @@ export function Stack(): ReactNode {
         Mouse,
         MouseConstraint,
         Events,
+        Query,
       } = Matter;
-
-      const measureChildren =
-        Array.from(measure.children) as HTMLElement[];
-
-      const dims = measureChildren.map((el) => {
-        const r = el.getBoundingClientRect();
-
-        return {
-          w: Math.max(100, r.width),
-          h: Math.max(40, r.height),
-        };
-      });
 
       let width = container.clientWidth;
       let height = container.clientHeight;
 
-      // ENGINE
       const engine = Engine.create();
-
-      engine.gravity.y = 1;
-
+      engine.gravity.y = zeroGravityRef.current ? 0 : 1;
       const world = engine.world;
 
-      // WALLS
-      const wallThickness = 400;
+      const wallThickness = 360;
+
+      const ceiling = Bodies.rectangle(
+        width / 2,
+        WALL_PAD - wallThickness / 2,
+        width * 3,
+        wallThickness,
+        { isStatic: true, restitution: 0.7 }
+      );
 
       const floor = Bodies.rectangle(
         width / 2,
         height - WALL_PAD + wallThickness / 2,
         width * 3,
         wallThickness,
-        {
-          isStatic: true,
-        }
+        { isStatic: true, restitution: 0.7 }
       );
 
       const leftWall = Bodies.rectangle(
@@ -200,9 +233,7 @@ export function Stack(): ReactNode {
         height / 2,
         wallThickness,
         height * 4,
-        {
-          isStatic: true,
-        }
+        { isStatic: true, restitution: 0.7 }
       );
 
       const rightWall = Bodies.rectangle(
@@ -210,215 +241,163 @@ export function Stack(): ReactNode {
         height / 2,
         wallThickness,
         height * 4,
-        {
-          isStatic: true,
-        }
+        { isStatic: true, restitution: 0.7 }
       );
 
-      World.add(world, [
-        floor,
-        leftWall,
-        rightWall,
-      ]);
+      World.add(world, [ceiling, floor, leftWall, rightWall]);
 
-      // CREATE CHIPS
-      const states: ChipState[] = CHIPS.map(
-        (chip, i) => {
-          const dim = dims[i] ?? {
-            w: 120,
-            h: 40,
-          };
+      // Spawn orbs neatly inside upper bounds so ceiling contains bursts cleanly
+      const states: OrbState[] = ORB_TOOLS.map((tool, i) => {
+        const r = tool.radius;
+        const minX = WALL_PAD + r + 8;
+        const maxX = Math.max(minX + 1, width - WALL_PAD - r - 8);
+        const colCount = Math.max(3, Math.floor((maxX - minX) / 96));
+        const col = i % colCount;
+        const row = Math.floor(i / colCount);
+        const cellW = (maxX - minX) / Math.max(1, colCount - 1);
+        const jitterX = (Math.random() - 0.5) * 20;
 
-          const { w, h } = dim;
+        const x = Math.min(maxX, Math.max(minX, minX + col * cellW + jitterX));
+        const y = Math.min(
+          height - WALL_PAD - r - 10,
+          WALL_PAD + r + 10 + row * 72 + Math.random() * 14
+        );
 
-          const halfW = w / 2;
+        const body = Bodies.circle(x, y, r, {
+          restitution: 0.74,
+          friction: 0.04,
+          frictionAir: 0.008,
+          density: 0.0014,
+          angle: (Math.random() - 0.5) * 0.25,
+        });
 
-          const minX =
-            WALL_PAD + halfW + 4;
+        World.add(world, body);
+        return { tool, body };
+      });
 
-          const maxX =
-            width - WALL_PAD - halfW - 4;
+      bodiesRef.current = states;
 
-          const x =
-            minX +
-            Math.random() *
-              Math.max(1, maxX - minX);
-
-          const y =
-            -80 -
-            i * 70 -
-            Math.random() * 120;
-
-          const body = Bodies.rectangle(
-            x,
-            y,
-            w,
-            h,
-            {
-              chamfer: {
-                radius: CHIP_RADIUS,
-              },
-
-              restitution: 0.6,
-              friction: 0.2,
-              frictionAir: 0.015,
-              density: 0.0012,
-
-              angle:
-                (Math.random() - 0.5) * 0.4,
-            }
-          );
-
-          World.add(world, body);
-
-          return {
-            chip,
-            body,
-            width: w,
-            height: h,
-          };
-        }
-      );
-
-      // MOUSE
       const mouse = Mouse.create(container);
-
-      const wheelTarget =
-        mouse.element as HTMLElement & {
-          mousewheel?: EventListener;
-        };
+      const wheelTarget = mouse.element as HTMLElement & {
+        mousewheel?: EventListener;
+      };
 
       if (wheelTarget.mousewheel) {
-        wheelTarget.removeEventListener(
-          "wheel",
-          wheelTarget.mousewheel
-        );
-
-        wheelTarget.removeEventListener(
-          "DOMMouseScroll",
-          wheelTarget.mousewheel
-        );
+        wheelTarget.removeEventListener("wheel", wheelTarget.mousewheel);
+        wheelTarget.removeEventListener("DOMMouseScroll", wheelTarget.mousewheel);
       }
 
-      const mouseConstraint =
-        MouseConstraint.create(engine, {
-          mouse,
-
-          constraint: {
-            stiffness: 0.12,
-            damping: 0.12,
-
-            render: {
-              visible: false,
-            },
-          },
-        });
+      const mouseConstraint = MouseConstraint.create(engine, {
+        mouse,
+        constraint: {
+          stiffness: 0.16,
+          damping: 0.12,
+          render: { visible: false },
+        },
+      });
 
       World.add(world, mouseConstraint);
 
-      Events.on(
-        mouseConstraint,
-        "startdrag",
-        () => {
-          container.style.cursor =
-            "grabbing";
+      const updateHoveredOrb = (clientX: number, clientY: number) => {
+        const rect = container.getBoundingClientRect();
+        const pt = { x: clientX - rect.left, y: clientY - rect.top };
+        const hits = Query.point(
+          states.map((s) => s.body),
+          pt
+        );
+        if (hits.length > 0) {
+          const hitState = states.find((s) => s.body === hits[0]);
+          if (hitState) {
+            setActiveOrb(hitState.tool);
+            return;
+          }
         }
-      );
+        setActiveOrb(null);
+      };
 
-      Events.on(
-        mouseConstraint,
-        "enddrag",
-        () => {
-          container.style.cursor = "grab";
-        }
-      );
+      const onPointerMove = (event: PointerEvent) => {
+        updateHoveredOrb(event.clientX, event.clientY);
+      };
 
-      // RUNNER
+      const onPointerLeave = () => {
+        setActiveOrb(null);
+      };
+
+      container.addEventListener("pointermove", onPointerMove);
+      container.addEventListener("pointerleave", onPointerLeave);
+
+      Events.on(mouseConstraint, "startdrag", () => {
+        container.style.cursor = "grabbing";
+      });
+
+      Events.on(mouseConstraint, "enddrag", () => {
+        container.style.cursor = "grab";
+      });
+
       const runner = Runner.create();
+      if (!prefersReducedMotion) {
+        Runner.run(runner, engine);
+      }
 
-      Runner.run(runner, engine);
-
-      // ANIMATION LOOP
       let raf = 0;
 
-      const tick = (): void => {
-        for (
-          let i = 0;
-          i < states.length;
-          i++
-        ) {
+      const renderPositions = () => {
+        engine.gravity.y = zeroGravityRef.current ? 0 : 1;
+
+        for (let i = 0; i < states.length; i++) {
           const s = states[i];
-
-          const el = chipRefs.current[i];
-
+          const el = orbRefs.current[i];
           if (!s || !el) continue;
 
-          // FLOATING FORCE
-          Body.applyForce(
-            s.body,
-            s.body.position,
-            {
-              x:
-                (Math.random() - 0.5) *
-                0.00002,
-              y: 0,
-            }
-          );
+          if (zeroGravityRef.current && !prefersReducedMotion) {
+            Body.applyForce(s.body, s.body.position, {
+              x: (Math.random() - 0.5) * 0.00008,
+              y: (Math.random() - 0.5) * 0.00008,
+            });
+          }
 
-          const { x, y } =
-            s.body.position;
-
-          el.style.transform = `
-            translate3d(
-              ${x - s.width / 2}px,
-              ${y - s.height / 2}px,
-              0
-            )
-            rotate(${s.body.angle}rad)
-          `;
+          const { x, y } = s.body.position;
+          const r = s.tool.radius;
+          // Damp angle subtly so labels stay readable while still rolling organically
+          const clampedAngle = Math.sin(s.body.angle) * 0.32;
+          el.style.transform = `translate3d(${x - r}px, ${y - r}px, 0) rotate(${clampedAngle}rad)`;
         }
+      };
 
+      const tick = () => {
+        renderPositions();
         raf = requestAnimationFrame(tick);
       };
 
-      raf = requestAnimationFrame(tick);
+      if (prefersReducedMotion) {
+        // Settle once without continuous animation
+        for (let step = 0; step < 60; step++) {
+          Engine.update(engine, 1000 / 60);
+        }
+        renderPositions();
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
 
-      // RESIZE
-      const onResize = (): void => {
-        const newW =
-          container.clientWidth;
+      const onResize = () => {
+        const newW = container.clientWidth;
+        const newH = container.clientHeight;
+        if (newW === width && newH === height) return;
 
-        const newH =
-          container.clientHeight;
-
-        if (
-          newW === width &&
-          newH === height
-        )
-          return;
-
+        Body.setPosition(ceiling, {
+          x: newW / 2,
+          y: WALL_PAD - wallThickness / 2,
+        });
         Body.setPosition(floor, {
           x: newW / 2,
-          y:
-            newH -
-            WALL_PAD +
-            wallThickness / 2,
+          y: newH - WALL_PAD + wallThickness / 2,
         });
-
         Body.setPosition(leftWall, {
-          x:
-            WALL_PAD -
-            wallThickness / 2,
-
+          x: WALL_PAD - wallThickness / 2,
           y: newH / 2,
         });
-
         Body.setPosition(rightWall, {
-          x:
-            newW -
-            WALL_PAD +
-            wallThickness / 2,
-
+          x: newW - WALL_PAD + wallThickness / 2,
           y: newH / 2,
         });
 
@@ -426,227 +405,212 @@ export function Stack(): ReactNode {
         height = newH;
       };
 
-      const ro = new ResizeObserver(
-        onResize
-      );
-
+      const ro = new ResizeObserver(onResize);
       ro.observe(container);
 
-      // CLEANUP
       cleanup = () => {
         cancelAnimationFrame(raf);
-
         ro.disconnect();
-
+        container.removeEventListener("pointermove", onPointerMove);
+        container.removeEventListener("pointerleave", onPointerLeave);
         Runner.stop(runner);
-
         World.clear(world, false);
-
         Engine.clear(engine);
       };
     })();
 
     return () => {
       cancelled = true;
-
       cleanup?.();
     };
   }, [resetKey]);
 
+  const handleBurst = () => {
+    const Matter = matterModuleRef.current;
+    if (!Matter) return;
+
+    bodiesRef.current.forEach(({ body }) => {
+      Matter.Body.setVelocity(body, {
+        x: (Math.random() - 0.5) * 18,
+        y: -(8 + Math.random() * 11),
+      });
+      Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.12);
+    });
+  };
+
   return (
-    <section className="space-y-8">
-
-      {/* HEADER */}
-      <div className="space-y-3">
-
-        <p className="text-sm uppercase tracking-[0.2em] text-neutral-500">
-          Tech Stack
-        </p>
-
-        <h2 className="max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">
-          Building systems across AI,
-          analytics, and modern frontend
-          engineering.
-        </h2>
-
-      </div>
-
-      {/* STACK CONTAINER */}
-      <div
-        className="
-        border-foreground/5
-        bg-foreground/2
-        dark:bg-foreground/5
-        relative
-        h-[500px]
-        overflow-hidden
-        rounded-[2rem]
-        border
-      "
-      >
-
-        {/* LIGHTING */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent" />
-
-        {/* RESET BUTTON */}
-        <button
-          type="button"
-          onClick={() =>
-            setResetKey((k) => k + 1)
-          }
-          aria-label="Reset stack"
-          className="
-            focus-ring
-            border-foreground/8
-            bg-background
-            text-foreground/70
-            hover:text-foreground
-            absolute
-            top-4
-            right-4
-            z-20
-            inline-flex
-            h-10
-            w-10
-            items-center
-            justify-center
-            rounded-xl
-            border
-            transition-colors
-          "
-        >
-          <RotateCcw
-            className="h-4 w-4"
-            strokeWidth={2.25}
-            aria-hidden="true"
-          />
-        </button>
-
-        {/* MEASURE */}
-        <div
-          ref={measureRef}
-          aria-hidden="true"
-          className="
-            pointer-events-none
-            invisible
-            absolute
-            top-0
-            left-0
-            flex
-            flex-wrap
-            gap-2
-          "
-        >
-          {CHIPS.map((chip) => (
-            <ChipPill
-              key={`m-${chip.label}`}
-              chip={chip}
-            />
-          ))}
+    <section className="space-y-6" aria-labelledby="stack-heading">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h2
+            id="stack-heading"
+            className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+          >
+            Interactive tools sandbox
+          </h2>
+          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted sm:text-base">
+            Grab, roll, or burst the core stack powering my AI pipelines,
+            analytics models, and web applications.
+          </p>
         </div>
 
-        {/* PHYSICS AREA */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleBurst}
+            className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-foreground/35 hover:bg-surface-subtle"
+          >
+            <Zap className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span>Burst</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setZeroGravity((prev) => !prev)}
+            aria-pressed={zeroGravity}
+            className={`focus-ring inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+              zeroGravity
+                ? "border-accent bg-accent-soft text-accent"
+                : "border-border bg-surface text-foreground hover:border-foreground/35"
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{zeroGravity ? "Restore gravity" : "Zero-G float"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setResetKey((k) => k + 1)}
+            aria-label="Reset physics stack"
+            className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:border-foreground/35 hover:text-foreground"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Circular Physics Stage */}
+      <div className="relative h-[430px] overflow-hidden rounded-3xl border border-border bg-surface-subtle/50 sm:h-[470px]">
+        <div
+          aria-hidden="true"
+          className="bg-studio-grid pointer-events-none absolute inset-0 opacity-45"
+        />
+
+        {/* Live hovered orb readout */}
+        <div className="pointer-events-none absolute top-4 left-4 z-20">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/90 px-3.5 py-1.5 text-xs backdrop-blur-md">
+            <span
+              className="h-2 w-2 rounded-full transition-colors"
+              style={{
+                backgroundColor: activeOrb ? activeOrb.bg : "var(--accent)",
+              }}
+            />
+            {activeOrb ? (
+              <span className="text-foreground">
+                <strong className="font-semibold">{activeOrb.fullName}</strong>
+                <span className="text-muted"> — {activeOrb.role}</span>
+              </span>
+            ) : (
+              <span className="text-muted">
+                Drag or hover any orb to inspect
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Interactive Physics Canvas */}
         <div
           ref={containerRef}
-          className="
-            absolute
-            inset-0
-            cursor-grab
-            select-none
-          "
-          style={{
-            touchAction: "none",
-          }}
+          className="absolute inset-0 cursor-grab select-none"
+          style={{ touchAction: "none" }}
         >
-          {CHIPS.map((chip, i) => (
+          {ORB_TOOLS.map((tool, i) => (
             <div
-              key={`${resetKey}-${chip.label}`}
+              key={`${resetKey}-${tool.label}`}
               ref={(el) => {
-                chipRefs.current[i] = el;
+                orbRefs.current[i] = el;
               }}
-              className="
-                pointer-events-none
-                absolute
-                top-0
-                left-0
-                will-change-transform
-              "
-              style={{
-                transform:
-                  "translate3d(-9999px, -9999px, 0)",
-              }}
+              className="pointer-events-none absolute top-0 left-0 will-change-transform"
+              style={{ transform: "translate3d(-9999px, -9999px, 0)" }}
             >
-              <ChipPill chip={chip} />
+              <OrbSphere
+                tool={tool}
+                isHighlighted={activeOrb?.label === tool.label}
+              />
             </div>
           ))}
         </div>
-
       </div>
 
+      {/* Accessible summary for screen readers */}
+      <ul className="sr-only">
+        {ORB_TOOLS.map((tool) => (
+          <li key={tool.label}>
+            {tool.fullName}: {tool.role}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function ChipPill({
-  chip,
+function OrbSphere({
+  tool,
+  isHighlighted,
 }: {
-  chip: Chip;
+  tool: OrbTool;
+  isHighlighted: boolean;
 }): ReactNode {
+  const [imgFailed, setImgFailed] = useState(false);
+  const diameter = tool.radius * 2;
+
   return (
     <div
-      className="
-        inline-flex
-        items-center
-        gap-3
-        border
-        border-white/10
-        px-3
-        py-2
-        text-[15px]
-        font-medium
-        tracking-tight
-        shadow-[0_4px_20px_rgba(0,0,0,0.25)]
-        backdrop-blur-sm
-        sm:text-[16px]
-      "
+      className={`relative flex flex-col items-center justify-center rounded-full border border-white/25 transition-shadow duration-200 ${
+        isHighlighted
+          ? "ring-2 ring-accent ring-offset-2 ring-offset-background"
+          : ""
+      }`}
       style={{
-        backgroundColor: chip.bg,
-        color: chip.fg,
-        borderRadius: `${CHIP_RADIUS}px`,
+        width: `${diameter}px`,
+        height: `${diameter}px`,
+        backgroundColor: tool.bg,
+        color: tool.fg,
+        backgroundImage:
+          "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.03) 48%, rgba(0,0,0,0.2) 100%)",
+        boxShadow: isHighlighted
+          ? "0 16px 32px -8px rgba(0,0,0,0.42)"
+          : "0 10px 24px -8px rgba(0,0,0,0.28)",
       }}
     >
-
-      {/* ICON */}
       <span
-        className="
-          inline-flex
-          h-9
-          w-9
-          items-center
-          justify-center
-          bg-white/95
-        "
-        style={{
-          borderRadius: `${ICON_RADIUS}px`,
-        }}
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[11px] font-bold text-[#141517] shadow-sm"
         aria-hidden="true"
       >
-        <img
-          src={
-            chip.iconUrl ??
-            `https://cdn.simpleicons.org/${chip.slug}`
-          }
-          alt=""
-          width={18}
-          height={18}
-          className="h-5 w-5"
-          draggable={false}
-        />
+        {tool.customIcon === "powerbi" ? (
+          <BarChart3 className="h-[18px] w-[18px] text-[#C89600]" />
+        ) : tool.customIcon === "tableau" ? (
+          <LayoutGrid className="h-[18px] w-[18px] text-[#E97627]" />
+        ) : imgFailed || !tool.slug ? (
+          tool.label.slice(0, 2).toUpperCase()
+        ) : (
+          // External 18x18 SVG brand badges with inline monogram fallback
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`https://cdn.simpleicons.org/${tool.slug}`}
+            alt=""
+            width={18}
+            height={18}
+            className="h-[18px] w-[18px]"
+            draggable={false}
+            onError={() => setImgFailed(true)}
+          />
+        )}
       </span>
 
-      {/* LABEL */}
-      <span>{chip.label}</span>
-
+      <span className="mt-1 px-1.5 text-center text-[11px] leading-tight font-semibold tracking-tight">
+        {tool.label}
+      </span>
     </div>
   );
 }

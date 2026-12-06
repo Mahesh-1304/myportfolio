@@ -1,64 +1,39 @@
-const experiences = [
-  {
-    role: "Frontend Developer",
-    company: "Freelance",
-    period: "2024 — Present",
-  },
-
-  {
-    role: "Data Analytics Projects",
-    company: "Self-Driven",
-    period: "2023 — Present",
-  },
-];
+import { EXPERIENCES } from "@/lib/portfolio-data";
 
 export default function Experience() {
   return (
-    <section>
-
-      <h2 className="mb-10 text-3xl font-semibold">
+    <section aria-labelledby="experience-heading">
+      <h2
+        id="experience-heading"
+        className="font-display mb-8 text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+      >
         Experience
       </h2>
 
-      <div className="space-y-6">
-
-        {experiences.map((item) => (
-
+      <div className="divide-y divide-border border-y border-border">
+        {EXPERIENCES.map((item) => (
           <div
             key={item.role}
-            className="
-              rounded-2xl
-              border
-              border-white/10
-              bg-neutral-950
-              p-8
-            "
+            className="grid grid-cols-1 gap-4 py-8 md:grid-cols-12 md:items-start"
           >
-
-            <div className="flex flex-col justify-between gap-4 md:flex-row">
-
-              <div>
-                <h3 className="text-2xl font-medium">
-                  {item.role}
-                </h3>
-
-                <p className="mt-2 text-neutral-400">
-                  {item.company}
-                </p>
-              </div>
-
-              <p className="text-neutral-500">
-                {item.period}
+            <div className="md:col-span-3">
+              <p className="font-mono-tech text-xs text-muted">{item.period}</p>
+              <p className="mt-1 text-sm font-medium text-accent">
+                {item.company}
               </p>
-
             </div>
 
+            <div className="md:col-span-9">
+              <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
+                {item.role}
+              </h3>
+              <p className="mt-2.5 max-w-[65ch] text-sm leading-relaxed text-muted sm:text-base">
+                {item.summary}
+              </p>
+            </div>
           </div>
-
         ))}
-
       </div>
-
     </section>
   );
 }

@@ -1,198 +1,93 @@
 "use client";
 
 import Image from "next/image";
-
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
+import { useState } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 
 export default function PortraitMorph() {
+  const [waving, setWaving] = useState(false);
 
-  // RAW MOUSE VALUES
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  // SMOOTH POSITION SPRINGS
-  const springX = useSpring(mouseX, {
-    stiffness: 80,
-    damping: 20,
-    mass: 1.2,
-  });
+  const springX = useSpring(mouseX, { stiffness: 110, damping: 22, mass: 1 });
+  const springY = useSpring(mouseY, { stiffness: 110, damping: 22, mass: 1 });
+  const rotateX = useSpring(mouseY, { stiffness: 110, damping: 22, mass: 1 });
+  const rotateY = useSpring(mouseX, { stiffness: 110, damping: 22, mass: 1 });
 
-  const springY = useSpring(mouseY, {
-    stiffness: 80,
-    damping: 20,
-    mass: 1.2,
-  });
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left - rect.width / 2;
+    const y = event.clientY - rect.top - rect.height / 2;
 
-  // ROTATION SPRINGS
-  const rotateX = useSpring(mouseY, {
-    stiffness: 80,
-    damping: 20,
-    mass: 1.2,
-  });
-
-  const rotateY = useSpring(mouseX, {
-    stiffness: 80,
-    damping: 20,
-    mass: 1.2,
-  });
-
-  // HANDLE MOUSE MOVE
-  const handleMouseMove = (
-    event: React.MouseEvent<HTMLDivElement>
-  ) => {
-
-    const rect =
-      event.currentTarget.getBoundingClientRect();
-
-    // CURSOR POSITION
-    const x =
-      event.clientX -
-      rect.left -
-      rect.width / 2;
-
-    const y =
-      event.clientY -
-      rect.top -
-      rect.height / 2;
-
-    // SUBTLE MAGNETIC MOVEMENT
-    mouseX.set(x * 0.035);
-    mouseY.set(y * 0.035);
+    mouseX.set(x * 0.025);
+    mouseY.set(-y * 0.025);
   };
 
-  // RESET POSITION
   const handleMouseLeave = () => {
     mouseX.set(0);
     mouseY.set(0);
+    setWaving(false);
   };
 
   return (
-
-    // 3D PERSPECTIVE
-    <div className="perspective-[1200px]">
-
+    <div className="w-full max-w-[390px] perspective-[1200px]">
       <motion.div
         onMouseMove={handleMouseMove}
+        onMouseEnter={() => setWaving(true)}
         onMouseLeave={handleMouseLeave}
-
         style={{
           x: springX,
           y: springY,
           rotateX,
           rotateY,
         }}
-
-        className="
-          group
-          relative
-          h-[520px]
-          w-[420px]
-          overflow-hidden
-          rounded-[2rem]
-          border
-          border-white/10
-          bg-black
-          shadow-2xl
-          transform-gpu
-          will-change-transform
-        "
+        className="group relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-border bg-[#f1f2f4] shadow-[0_24px_60px_-20px_rgba(20,21,23,0.18)] will-change-transform dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]"
       >
-
-        {/* DEFAULT IMAGE */}
-        <motion.div
-          className="absolute inset-0"
-          whileHover={{
-            scale: 1.04,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 100,
-            damping: 20,
-          }}
-        >
-
-          <Image
-            src="/mahesh11.png"
-            alt="Mahesh Portrait"
-            fill
-            priority
-            className="
-              object-cover
-              object-top
-              transition-all
-              duration-700
-              ease-out
-              group-hover:opacity-0
-              group-hover:blur-[1px]
-            "
-          />
-
-        </motion.div>
-
-        {/* HOVER IMAGE */}
-        <motion.div
-          className="absolute inset-0"
-          whileHover={{
-            scale: 1,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 100,
-            damping: 20,
-          }}
-        >
-
-          <Image
-            src="/mahesh2.png"
-            alt="Mahesh Hover Portrait"
-            fill
-            priority
-            className="
-              object-cover
-              object-top
-              opacity-0
-              scale-110
-              transition-all
-              duration-700
-              ease-out
-              group-hover:scale-100
-              group-hover:opacity-100
-            "
-          />
-
-        </motion.div>
-
-        {/* PREMIUM OVERLAY */}
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            bg-gradient-to-t
-            from-black/40
-            via-transparent
-            to-white/5
-          "
+        {/* Default studio portrait */}
+        <Image
+          src="/mahesh.jpeg"
+          alt="Portrait of Mahesh in a crisp white shirt"
+          fill
+          priority
+          sizes="(max-width: 768px) 92vw, 390px"
+          className={`object-cover object-top transition-all duration-500 ease-out ${
+            waving ? "scale-[1.02] opacity-0" : "scale-100 opacity-100"
+          }`}
         />
 
-        {/* INNER BORDER */}
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            rounded-[2rem]
-            ring-1
-            ring-white/10
-          "
+        {/* Interactive waving portrait */}
+        <Image
+          src="/hmahesh.png"
+          alt="Mahesh smiling and waving hello"
+          fill
+          priority
+          sizes="(max-width: 768px) 92vw, 390px"
+          className={`object-cover object-top transition-all duration-500 ease-out ${
+            waving ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"
+          }`}
         />
 
+        {/* Subtle bottom studio scrim */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+
+        {/* Interactive caption / touch toggle */}
+        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2">
+          <div className="rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+            {waving ? "Hello there" : "Mahesh"}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setWaving((prev) => !prev)}
+            aria-pressed={waving}
+            aria-label={waving ? "Show calm portrait" : "Show waving portrait"}
+            className="focus-ring rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-black/80"
+          >
+            {waving ? "Reset pose" : "Wave hello"}
+          </button>
+        </div>
       </motion.div>
-
     </div>
   );
 }
